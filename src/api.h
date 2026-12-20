@@ -1,5 +1,7 @@
 #pragma once
 #include <stdint.h>
+#include <inttypes.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
@@ -23,6 +25,7 @@ typedef enum api_pages {
 
 void api_initialize(void);
 page_t *api_get_page(uint16_t page);
+bool api_page_has_update(page_t *page);
 
 CURLcode api_fetch(const char *url, char **data, size_t *size);
 void api_destroy(void);

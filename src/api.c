@@ -3,6 +3,8 @@
 #define API_ID "terminaltexttv"
 #define URL_BUF_SIZE 256
 #define RANGE_BUF_SIZE 16
+#define UPDATE_URL_FORMAT "https://texttv.nu/api/updated/%d/%" PRIu64 "?app=%s"
+#define UPDATE_AVAILABLE "\"update_available\":true"
 
 typedef struct response_chunk {
     char *data;
@@ -119,6 +121,21 @@ void api_initialize(void) {
 
 page_t *api_get_page(uint16_t page_id) {
     return make_request(page_id, 0);
+}
+
+bool api_page_has_update(page_t *page) {
+    char url[URL_BUF_SIZE];
+    snprintf(url, URL_BUF_SIZE, UPDATE_URL_FORMAT, page->id, page->unix_date, API_ID);
+    char *data = NULL;
+    size_t size = 0;
+
+    if (api_fetch(url, &data, &size) != CURLE_OK) {
+        return false;
+    }
+
+    bool has_update = strstr(data, UPDATE_AVAILABLE) != NULL;
+    free(data);
+    return has_update;
 }
 
 void api_destroy(void) {

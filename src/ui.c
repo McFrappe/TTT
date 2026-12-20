@@ -33,13 +33,29 @@ static void set_page_index(int index) {
     draw(content_win, VIEW_MAIN, current_page);
 }
 
+static void refetch_if_updated(int index) {
+    if (!api_page_has_update(collection->pages[index])) {
+        return;
+    }
+
+    page_t *updated = api_get_page(collection->pages[index]->id);
+
+    if (!updated) {
+        error_reset();
+        return;
+    }
+
+    page_destroy(collection->pages[index]);
+    collection->pages[index] = updated;
+}
+
 static void set_page(uint16_t id) {
     error_reset();
 
     // Check if the page has been cached
     for (int i = 0; i < collection->size; i++) {
         if (collection->pages[i]->id == id) {
-            // TODO: Refetch page if it has an update (and some time has passed, e.g. 5 min)
+            refetch_if_updated(i);
             set_page_index(i);
             return;
         }
