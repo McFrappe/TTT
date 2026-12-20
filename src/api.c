@@ -55,7 +55,7 @@ static void create_endpoint_url(char *buf, size_t buf_size, uint16_t start, uint
     snprintf(
         buf,
         buf_size,
-        "http://api.texttv.nu/api/get/%s?app=%s",
+        "https://api.texttv.nu/api/get/%s?app=%s",
         range,
         API_ID
     );
