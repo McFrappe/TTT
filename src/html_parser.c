@@ -4,7 +4,8 @@
 #define MIN_HTML_CONTENT_LENGTH         7   // e.g. <a></a>
 #define NEW_LINE_SEQUENCE_LENGTH        2   // \n
 #define DIV_TAG_START_LENGTH            20  // <div class=\"root\"> = 20 chars
-#define DIV_TAG_END_LENGTH              9   // \n<\/div>
+#define DIV_TAG_END                     "<\\/div>"
+#define LINE_SPAN_TAG_START             "<span class=\"line"
 #define SPAN_TAG_END_LENGTH             7   // </span>
 #define SPAN_TAG_CLASS_OFFSET           13  // <span class="
 #define A_TAG_HREF_OFFSET               10  // <a href="/
@@ -14,6 +15,7 @@
 #define HEADER_TAG_END_LENGTH           5   // </h1>
 #define UNICODE_ESCAPE_SEQUENCE_LENGTH  6   // e.g. \u00f6
 #define MAX_HTML_ESCAPE_SEQUENCE_LENGTH 26  // e.g. &ClockwiseContourIntegral;
+#define GLYPH_URL_PATH                  "/chars/"
 
 static void next_token(char **cursor) {
     (*cursor) += 1;
@@ -150,7 +152,13 @@ static bool clean_html_content(char *buf, const char *html_content, size_t size)
     // Check if the start is a div tag
     if (html_content[0] == '<' && html_content[1] == 'd') {
         i = DIV_TAG_START_LENGTH;
-        end = size - DIV_TAG_END_LENGTH;
+
+        for (int j = size - strlen(DIV_TAG_END); j >= i; j--) {
+            if (strncmp(&html_content[j], DIV_TAG_END, strlen(DIV_TAG_END)) == 0) {
+                end = j;
+                break;
+            }
+        }
     }
 
     // Skip first and last characters to remove div-tag
@@ -174,6 +182,24 @@ static bool clean_html_content(char *buf, const char *html_content, size_t size)
 
     buf[buf_position] = '\0';
     return true;
+}
+
+static bool is_line_span(char **cursor) {
+    size_t length = strlen(LINE_SPAN_TAG_START);
+    char next = (*cursor)[length];
+    return strncmp(*cursor, LINE_SPAN_TAG_START, length) == 0 && (next == '"' || next == ' ');
+}
+
+static void skip_line_span_tags(char **cursor) {
+    while (is_line_span(cursor) || is_end_of_tag(cursor, 's')) {
+        while (**cursor != '>' && **cursor != '\0') {
+            next_token(cursor);
+        }
+
+        if (**cursor == '>') {
+            next_token(cursor);
+        }
+    }
 }
 
 static bool parse_a_tag(page_t *page, char **cursor) {
@@ -333,6 +359,8 @@ static bool parse_tag(page_t *page, char **cursor) {
                 token->style.bg = PAGE_TOKEN_ATTR_BG_YELLOW;
             } else if (strcmp(text_buf, "bgR") == 0) {
                 token->style.bg = PAGE_TOKEN_ATTR_BG_RED;
+            } else if (strstr(text_buf, GLYPH_URL_PATH)) {
+                token->glyph = strtoul(strstr(text_buf, GLYPH_URL_PATH) + strlen(GLYPH_URL_PATH), NULL, 10);
             }
 
             // Reset buf since there might be more classes
@@ -435,6 +463,12 @@ void html_parser_get_page_tokens(page_t *page, const char *html, size_t size) {
     }
 
     while ((*cursor) != '\0') {
+        skip_line_span_tags(&cursor);
+
+        if ((*cursor) == '\0') {
+            break;
+        }
+
         if (!parse_tag(page, &cursor)) {
             if (page->tokens) {
                 page_tokens_destroy(page);
@@ -445,5 +479,10 @@ void html_parser_get_page_tokens(page_t *page, const char *html, size_t size) {
         }
 
         parse_whitespace(page, &cursor, false);
+        skip_line_span_tags(&cursor);
+
+        if (is_newline(&cursor)) {
+            next_n_token(&cursor, NEW_LINE_SEQUENCE_LENGTH);
+        }
     }
 }

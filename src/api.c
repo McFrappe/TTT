@@ -55,49 +55,59 @@ static void create_endpoint_url(char *buf, size_t buf_size, uint16_t start, uint
     snprintf(
         buf,
         buf_size,
-        "http://api.texttv.nu/api/get/%s?app=%s",
+        "https://api.texttv.nu/api/get/%s?app=%s",
         range,
         API_ID
     );
 }
 
 
-// TODO: Return error(s) and display in UI
-static page_t *make_request(uint16_t start, uint16_t end) {
-    assert(start != 0);
-
+CURLcode api_fetch(const char *url, char **data, size_t *size) {
     if (!curl) {
         api_initialize();
     }
 
-    create_endpoint_url(url_buf, URL_BUF_SIZE, start, end);
     response_chunk_t chunk = {
         // TODO: Allocate more memory at once to prevent unnecessary realloc's?
         .data = malloc(1),
         .size = 0
     };
-    curl_easy_setopt(curl, CURLOPT_URL,           url_buf);
+    curl_easy_setopt(curl, CURLOPT_URL,           url);
     curl_easy_setopt(curl, CURLOPT_NOPROGRESS,    1L);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_callback);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA,     &chunk);
     curl_easy_setopt(curl, CURLOPT_USERAGENT,     "libcurl-agent/1.0");
-    res_code = curl_easy_perform(curl);
+    CURLcode code = curl_easy_perform(curl);
+
+    if (code != CURLE_OK) {
+        free(chunk.data);
+        return code;
+    }
+
+    *data = chunk.data;
+    *size = chunk.size;
+    return code;
+}
+
+// TODO: Return error(s) and display in UI
+static page_t *make_request(uint16_t start, uint16_t end) {
+    assert(start != 0);
+    create_endpoint_url(url_buf, URL_BUF_SIZE, start, end);
+    char *data = NULL;
+    size_t size = 0;
+    res_code = api_fetch(url_buf, &data, &size);
 
     if (res_code != CURLE_OK) {
-        if (chunk.data) {
-            free(chunk.data);
-        }
-
         error_set_with_string(TTT_ERROR_REQUEST_FAILED, curl_easy_strerror(res_code));
         return NULL;
     }
 
-    page_t *page = parser_get_page(chunk.data, chunk.size);
-    free(chunk.data);
+    page_t *page = parser_get_page(data, size);
+    free(data);
     return page;
 }
 
-void api_initialize() {
+void api_initialize(void) {
     curl_global_init(CURL_GLOBAL_DEFAULT);
     curl = curl_easy_init();
 
@@ -111,7 +121,7 @@ page_t *api_get_page(uint16_t page_id) {
     return make_request(page_id, 0);
 }
 
-void api_destroy() {
+void api_destroy(void) {
     // Valgrind detects memory that does not get free'd.
     // This seems to be a known issue (?)
     // https://stackoverflow.com/questions/11494950/memory-leak-from-curl-library

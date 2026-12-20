@@ -46,6 +46,7 @@ struct page_token_style {
 struct page_token {
     char *text;
     uint16_t href;
+    uint32_t glyph;
     uint8_t length;
     page_token_type_t type;
     page_token_style_t style;
@@ -65,8 +66,8 @@ struct page_collection {
     size_t size;
 };
 
-page_t *page_create_empty();
-page_token_t *page_token_create_empty();
+page_t *page_create_empty(void);
+page_token_t *page_token_create_empty(void);
 page_collection_t *page_collection_create(size_t size);
 bool page_is_empty(page_t *page);
 void page_collection_resize(page_collection_t *collection, size_t new_size);

@@ -2,11 +2,12 @@ CC=gcc
 CFLAGS=-Wall -pedantic -g
 CFLAGS_LIB=-c
 
-LIBS=$(shell pkg-config --libs --cflags libcurl ncurses)
+PKG_CFLAGS=$(shell pkg-config --cflags libcurl ncurses 2>/dev/null)
+LIBS=$(shell pkg-config --libs libcurl ncurses 2>/dev/null || echo -lcurl -lncurses)
 TEST_LIBS=$(shell pkg-config --libs cunit)
 
 BASE_OBJ_FILES:=src/parser.o src/html_parser.c src/pages.o src/errors.c
-OBJ_FILES:=src/ui.o src/api.o src/draw.c src/colors.c $(BASE_OBJ_FILES)
+OBJ_FILES:=src/ui.o src/api.o src/draw.c src/colors.c src/gif.c src/glyphs.c $(BASE_OBJ_FILES)
 MAIN_FILES:=src/main.c $(OBJ_FILES)
 TEST_FILES:=test/unittests.c $(BASE_OBJ_FILES)
 
@@ -24,7 +25,7 @@ VALGRIND_FLAGS=--leak-check=full \
 	       --track-origins=yes
 
 %.o: %.c
-	$(CC) $(CFLAGS) $(CFLAGS_LIB) $(LIBS) $^ -o $@
+	$(CC) $(CFLAGS) $(CFLAGS_LIB) $(PKG_CFLAGS) $^ -o $@
 
 main: prebuild $(MAIN_FILES)
 	$(CC) $(CFLAGS) $(MAIN_FILES) -o $(TTT_OUT_PATH) $(LIBS)

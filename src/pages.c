@@ -1,4 +1,5 @@
 #include "pages.h"
+#include <inttypes.h>
 
 static page_t empty_page = {
     .id = -1,
@@ -10,7 +11,7 @@ static page_t empty_page = {
     .last_token = NULL
 };
 
-page_t *page_create_empty() {
+page_t *page_create_empty(void) {
     page_t *page = calloc(1, sizeof(page_t));
 
     if (!page) {
@@ -21,7 +22,7 @@ page_t *page_create_empty() {
     return page;
 }
 
-page_token_t *page_token_create_empty() {
+page_token_t *page_token_create_empty(void) {
     page_token_t *token = calloc(1, sizeof(page_token_t));
     token->type = PAGE_TOKEN_TEXT;
     token->style.fg = PAGE_TOKEN_ATTR_WHITE,
@@ -115,7 +116,7 @@ void page_print(page_t *page) {
     printf("* id: %d\n", page->id);
     printf("* prev_id: %d\n", page->prev_id);
     printf("* next_id: %d\n", page->next_id);
-    printf("* unix_date: %lu\n", page->unix_date);
+    printf("* unix_date: %" PRIu64 "\n", page->unix_date);
     printf("* title: %s\n", page->title);
     printf("* tokens: \n");
     page_tokens_print(page);

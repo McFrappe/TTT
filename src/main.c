@@ -1,7 +1,7 @@
 #include "ui.h"
 #include <unistd.h>
 
-void print_help() {
+void print_help(void) {
     printf("usage ttt [-h] [-r]\n\n");
     printf("TTT - Terminal Text TV\n");
     printf("A terminal interface to Text TV written in C\n\n");

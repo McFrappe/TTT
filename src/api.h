@@ -21,6 +21,8 @@ typedef enum api_pages {
     TTT_PAGE_CONTENTS = 700
 } api_pages_t;
 
-void api_initialize();
+void api_initialize(void);
 page_t *api_get_page(uint16_t page);
-void api_destroy();
+
+CURLcode api_fetch(const char *url, char **data, size_t *size);
+void api_destroy(void);

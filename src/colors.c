@@ -1,5 +1,60 @@
 #include "colors.h"
 
+#define GLYPH_COLOR_COUNT 8
+
+static short get_curses_color(page_token_attr_t attr) {
+    switch (attr) {
+    case PAGE_TOKEN_ATTR_BLUE:
+    case PAGE_TOKEN_ATTR_BG_BLUE:
+        return COLOR_BLUE;
+
+    case PAGE_TOKEN_ATTR_CYAN:
+    case PAGE_TOKEN_ATTR_BG_CYAN:
+        return COLOR_CYAN;
+
+    case PAGE_TOKEN_ATTR_GREEN:
+    case PAGE_TOKEN_ATTR_BG_GREEN:
+        return COLOR_GREEN;
+
+    case PAGE_TOKEN_ATTR_YELLOW:
+    case PAGE_TOKEN_ATTR_BG_YELLOW:
+        return COLOR_YELLOW;
+
+    case PAGE_TOKEN_ATTR_RED:
+    case PAGE_TOKEN_ATTR_BG_RED:
+        return COLOR_RED;
+
+    case PAGE_TOKEN_ATTR_WHITE:
+    case PAGE_TOKEN_ATTR_BG_WHITE:
+        return COLOR_WHITE;
+
+    default:
+        return COLOR_BLACK;
+    }
+}
+
+static void initialize_glyph_pairs(short background_color) {
+    for (short fg = 0; fg < GLYPH_COLOR_COUNT; fg++) {
+        for (short bg = 0; bg < GLYPH_COLOR_COUNT; bg++) {
+            short pair = COLORSCHEME_GLYPH + fg * GLYPH_COLOR_COUNT + bg;
+
+            if (pair < COLOR_PAIRS) {
+                init_pair(pair, fg, bg == COLOR_BLACK ? background_color : bg);
+            }
+        }
+    }
+}
+
+attr_t colors_get_glyph_color_pair(page_token_style_t style) {
+    int pair = COLORSCHEME_GLYPH + get_curses_color(style.fg) * GLYPH_COLOR_COUNT + get_curses_color(style.bg);
+
+    if (pair >= COLOR_PAIRS) {
+        return colors_get_color_pair_from_style(style);
+    }
+
+    return COLOR_PAIR(pair);
+}
+
 void colors_initialize(bool overwrite_colors, bool transparent_background) {
     short background_color = COLOR_BLACK;
     start_color();
@@ -43,6 +98,7 @@ void colors_initialize(bool overwrite_colors, bool transparent_background) {
     init_pair(COLORSCHEME_YX,       COLOR_YELLOW,   background_color);
     init_pair(COLORSCHEME_CX,       COLOR_CYAN,     background_color);
     init_pair(COLORSCHEME_RX,       COLOR_RED,      background_color);
+    initialize_glyph_pairs(background_color);
 }
 
 attr_t colors_get_color_pair_from_style(page_token_style_t style) {
