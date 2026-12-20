@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "glyphs.h"
 #include "gif.h"
@@ -20,6 +21,11 @@
 #define BLOCK_LEFT            0x258C
 #define BLOCK_RIGHT           0x2590
 #define UTF8_MAX_LENGTH       4
+#define TOP_LEFT              0x01
+#define TOP_RIGHT             0x02
+#define BOTTOM_LEFT           0x10
+#define BOTTOM_RIGHT          0x20
+#define NO_SEXTANT_TERMINAL   "Apple_Terminal"
 
 typedef struct glyph_entry {
     uint32_t id;
@@ -94,7 +100,25 @@ static glyph_entry_t *find_entry(uint32_t id) {
     return NULL;
 }
 
-static uint32_t get_codepoint(int8_t mask) {
+static const uint32_t quadrants[16] = {
+    ' ', 0x2598, 0x259D, 0x2580, 0x2596, 0x258C, 0x259E, 0x259B,
+    0x2597, 0x259A, 0x2590, 0x259C, 0x2584, 0x2599, 0x259F, 0x2588
+};
+
+static bool terminal_has_sextants(void) {
+    const char *terminal = getenv("TERM_PROGRAM");
+    return !terminal || strcmp(terminal, NO_SEXTANT_TERMINAL) != 0;
+}
+
+static uint32_t get_quadrant_codepoint(int8_t mask) {
+    int quadrant = (mask & TOP_LEFT ? 1 : 0) |
+                   (mask & TOP_RIGHT ? 2 : 0) |
+                   (mask & BOTTOM_LEFT ? 4 : 0) |
+                   (mask & BOTTOM_RIGHT ? 8 : 0);
+    return quadrants[quadrant];
+}
+
+static uint32_t get_sextant_codepoint(int8_t mask) {
     if (mask == SEXTANT_FULL) {
         return BLOCK_FULL;
     } else if (mask == SEXTANT_LEFT) {
@@ -107,7 +131,10 @@ static uint32_t get_codepoint(int8_t mask) {
 }
 
 static const char *encode_utf8(uint32_t codepoint) {
-    if (codepoint < 0x10000) {
+    if (codepoint < 0x80) {
+        utf8_buf[0] = codepoint;
+        utf8_buf[1] = '\0';
+    } else if (codepoint < 0x10000) {
         utf8_buf[0] = 0xE0 | (codepoint >> 12);
         utf8_buf[1] = 0x80 | ((codepoint >> 6) & 0x3F);
         utf8_buf[2] = 0x80 | (codepoint & 0x3F);
@@ -144,5 +171,9 @@ const char *glyphs_get(uint32_t id, page_token_attr_t bg) {
         return " ";
     }
 
-    return encode_utf8(get_codepoint(mask));
+    if (!terminal_has_sextants()) {
+        return encode_utf8(get_quadrant_codepoint(mask));
+    }
+
+    return encode_utf8(get_sextant_codepoint(mask));
 }
