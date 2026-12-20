@@ -16,7 +16,9 @@ typedef enum colorschemes {
     COLORSCHEME_CX,         // CYAN-DEFAULT
     COLORSCHEME_WR,         // WHITE-RED
     COLORSCHEME_RX,         // RED-BLACK
+    COLORSCHEME_GLYPH,
 } colorschemes_t;
 
 void colors_initialize(bool overwrite_colors, bool transparent_background);
 attr_t colors_get_color_pair_from_style(page_token_style_t style);
+attr_t colors_get_glyph_color_pair(page_token_style_t style);

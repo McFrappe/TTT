@@ -23,4 +23,6 @@ typedef enum api_pages {
 
 void api_initialize(void);
 page_t *api_get_page(uint16_t page);
+
+CURLcode api_fetch(const char *url, char **data, size_t *size);
 void api_destroy(void);

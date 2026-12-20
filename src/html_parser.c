@@ -15,6 +15,7 @@
 #define HEADER_TAG_END_LENGTH           5   // </h1>
 #define UNICODE_ESCAPE_SEQUENCE_LENGTH  6   // e.g. \u00f6
 #define MAX_HTML_ESCAPE_SEQUENCE_LENGTH 26  // e.g. &ClockwiseContourIntegral;
+#define GLYPH_URL_PATH                  "/chars/"
 
 static void next_token(char **cursor) {
     (*cursor) += 1;
@@ -358,6 +359,8 @@ static bool parse_tag(page_t *page, char **cursor) {
                 token->style.bg = PAGE_TOKEN_ATTR_BG_YELLOW;
             } else if (strcmp(text_buf, "bgR") == 0) {
                 token->style.bg = PAGE_TOKEN_ATTR_BG_RED;
+            } else if (strstr(text_buf, GLYPH_URL_PATH)) {
+                token->glyph = strtoul(strstr(text_buf, GLYPH_URL_PATH) + strlen(GLYPH_URL_PATH), NULL, 10);
             }
 
             // Reset buf since there might be more classes

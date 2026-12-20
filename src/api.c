@@ -62,38 +62,48 @@ static void create_endpoint_url(char *buf, size_t buf_size, uint16_t start, uint
 }
 
 
-// TODO: Return error(s) and display in UI
-static page_t *make_request(uint16_t start, uint16_t end) {
-    assert(start != 0);
-
+CURLcode api_fetch(const char *url, char **data, size_t *size) {
     if (!curl) {
         api_initialize();
     }
 
-    create_endpoint_url(url_buf, URL_BUF_SIZE, start, end);
     response_chunk_t chunk = {
         // TODO: Allocate more memory at once to prevent unnecessary realloc's?
         .data = malloc(1),
         .size = 0
     };
-    curl_easy_setopt(curl, CURLOPT_URL,           url_buf);
+    curl_easy_setopt(curl, CURLOPT_URL,           url);
     curl_easy_setopt(curl, CURLOPT_NOPROGRESS,    1L);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_callback);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA,     &chunk);
     curl_easy_setopt(curl, CURLOPT_USERAGENT,     "libcurl-agent/1.0");
-    res_code = curl_easy_perform(curl);
+    CURLcode code = curl_easy_perform(curl);
+
+    if (code != CURLE_OK) {
+        free(chunk.data);
+        return code;
+    }
+
+    *data = chunk.data;
+    *size = chunk.size;
+    return code;
+}
+
+// TODO: Return error(s) and display in UI
+static page_t *make_request(uint16_t start, uint16_t end) {
+    assert(start != 0);
+    create_endpoint_url(url_buf, URL_BUF_SIZE, start, end);
+    char *data = NULL;
+    size_t size = 0;
+    res_code = api_fetch(url_buf, &data, &size);
 
     if (res_code != CURLE_OK) {
-        if (chunk.data) {
-            free(chunk.data);
-        }
-
         error_set_with_string(TTT_ERROR_REQUEST_FAILED, curl_easy_strerror(res_code));
         return NULL;
     }
 
-    page_t *page = parser_get_page(chunk.data, chunk.size);
-    free(chunk.data);
+    page_t *page = parser_get_page(data, size);
+    free(data);
     return page;
 }
 

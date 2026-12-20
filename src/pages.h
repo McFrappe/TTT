@@ -46,6 +46,7 @@ struct page_token_style {
 struct page_token {
     char *text;
     uint16_t href;
+    uint32_t glyph;
     uint8_t length;
     page_token_type_t type;
     page_token_style_t style;

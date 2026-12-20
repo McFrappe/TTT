@@ -4,6 +4,7 @@
 
 #include "pages.h"
 #include "colors.h"
+#include "glyphs.h"
 #include "errors.h"
 #include "shared.h"
 

@@ -32,7 +32,20 @@ static void terminate_rendered_link_list(void) {
     rendered_links[current_link].token = NULL;
 }
 
+static void draw_glyph(WINDOW *win, page_token_t *token) {
+    const char *glyph = glyphs_get(token->glyph, token->style.bg);
+    attr_t style = colors_get_glyph_color_pair(token->style);
+    wattron(win, style);
+    waddstr(win, glyph ? glyph : token->text);
+    wattroff(win, style);
+}
+
 static void draw_token(WINDOW *win, page_token_t *token, bool save_link) {
+    if (token->glyph) {
+        draw_glyph(win, token);
+        return;
+    }
+
     attr_t style = colors_get_color_pair_from_style(token->style);
 
     if (token->style.extra != -1) {
