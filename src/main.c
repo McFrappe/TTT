@@ -1,21 +1,29 @@
 #include "ui.h"
+#include "news.h"
 #include <unistd.h>
 
 void print_help(void) {
-    printf("usage ttt [-h] [-r]\n\n");
+    printf("usage ttt [-h] [-r] [-d] [-t]\n");
+    printf("      ttt update\n\n");
     printf("TTT - Terminal Text TV\n");
     printf("A terminal interface to Text TV written in C\n\n");
     printf("optional arguments:\n");
     printf("-h          show this help message\n");
     printf("-r          restore terminal colors on quit\n");
     printf("-d          do not overwrite terminal colors (might decrease readability)\n");
-    printf("-t          transparent background for page content (works well with '-d')\n");
+    printf("-t          transparent background for page content (works well with '-d')\n\n");
+    printf("commands:\n");
+    printf("update      print the news titles that are new since the last update\n");
 }
 
 int main(int argc, char *argv[]) {
     bool reset = false;
     bool overwrite_colors = true;
     bool transparent_background = false;
+
+    if (argc == 2 && strcmp(argv[1], "update") == 0) {
+        return news_print_updates();
+    }
 
     if (argc > 1) {
         for (int i = 1; i < argc; i++) {
