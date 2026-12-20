@@ -7,21 +7,27 @@ static short get_curses_color(page_token_attr_t attr) {
     case PAGE_TOKEN_ATTR_BLUE:
     case PAGE_TOKEN_ATTR_BG_BLUE:
         return COLOR_BLUE;
+
     case PAGE_TOKEN_ATTR_CYAN:
     case PAGE_TOKEN_ATTR_BG_CYAN:
         return COLOR_CYAN;
+
     case PAGE_TOKEN_ATTR_GREEN:
     case PAGE_TOKEN_ATTR_BG_GREEN:
         return COLOR_GREEN;
+
     case PAGE_TOKEN_ATTR_YELLOW:
     case PAGE_TOKEN_ATTR_BG_YELLOW:
         return COLOR_YELLOW;
+
     case PAGE_TOKEN_ATTR_RED:
     case PAGE_TOKEN_ATTR_BG_RED:
         return COLOR_RED;
+
     case PAGE_TOKEN_ATTR_WHITE:
     case PAGE_TOKEN_ATTR_BG_WHITE:
         return COLOR_WHITE;
+
     default:
         return COLOR_BLACK;
     }
