@@ -63,6 +63,11 @@ The program is launched with `ttt` (provided that the binary is included in your
 All keybindings are listed in the help page of the program. This page can be
 opened and closed using `?`.
 
+### Commands
+* `ttt update` - print the news titles from pages 101-102 that are new since
+  the last run. The titles are saved in `$XDG_STATE_HOME/ttt/titles`
+  (default `~/.local/state/ttt/titles`).
+
 ### Arguments
 * `-h` - display help message
 * `-r` - restore terminal colors on quit (using the `reset` syscall)

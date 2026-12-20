@@ -7,7 +7,7 @@ LIBS=$(shell pkg-config --libs libcurl ncurses 2>/dev/null || echo -lcurl -lncur
 TEST_LIBS=$(shell pkg-config --libs cunit)
 
 BASE_OBJ_FILES:=src/parser.o src/html_parser.c src/pages.o src/errors.c
-OBJ_FILES:=src/ui.o src/api.o src/draw.c src/colors.c src/gif.c src/glyphs.c $(BASE_OBJ_FILES)
+OBJ_FILES:=src/ui.o src/api.o src/draw.c src/colors.c src/gif.c src/glyphs.c src/news.c $(BASE_OBJ_FILES)
 MAIN_FILES:=src/main.c $(OBJ_FILES)
 TEST_FILES:=test/unittests.c $(BASE_OBJ_FILES)
 
