@@ -66,6 +66,18 @@ static int8_t get_sextant_mask(gif_image_t *image, page_token_attr_t bg) {
     return mask;
 }
 
+static int8_t decode_mask(const char *data, size_t size, page_token_attr_t bg) {
+    gif_image_t image;
+    int8_t mask = GLYPH_FAILED;
+
+    if (data && gif_decode((const uint8_t *)data, size, &image)) {
+        mask = get_sextant_mask(&image, bg);
+        gif_free(&image);
+    }
+
+    return mask;
+}
+
 static int8_t load_mask(uint32_t id, page_token_attr_t bg) {
     char url[GLYPH_URL_SIZE];
     snprintf(url, GLYPH_URL_SIZE, GLYPH_URL_FORMAT, id);
@@ -76,14 +88,7 @@ static int8_t load_mask(uint32_t id, page_token_attr_t bg) {
         return GLYPH_FAILED;
     }
 
-    gif_image_t image;
-    int8_t mask = GLYPH_FAILED;
-
-    if (gif_decode((uint8_t *)data, size, &image)) {
-        mask = get_sextant_mask(&image, bg);
-        gif_free(&image);
-    }
-
+    int8_t mask = decode_mask(data, size, bg);
     free(data);
     return mask;
 }
@@ -176,4 +181,58 @@ const char *glyphs_get(uint32_t id, page_token_attr_t bg) {
     }
 
     return encode_utf8(get_sextant_codepoint(mask));
+}
+
+static size_t reserve_missing_glyphs(page_t *page, page_token_t **tokens, glyph_entry_t **entries) {
+    size_t count = 0;
+
+    for (page_token_t *token = page->tokens; token && count < GLYPH_CACHE_SIZE; token = token->next) {
+        if (!token->glyph) {
+            continue;
+        }
+
+        glyph_entry_t *entry = find_entry(token->glyph);
+
+        if (entry && entry->id == 0) {
+            entry->id = token->glyph;
+            entry->mask = GLYPH_FAILED;
+            tokens[count] = token;
+            entries[count] = entry;
+            count++;
+        }
+    }
+
+    return count;
+}
+
+void glyphs_load(page_t *page) {
+    page_token_t *tokens[GLYPH_CACHE_SIZE];
+    glyph_entry_t *entries[GLYPH_CACHE_SIZE];
+    size_t count = reserve_missing_glyphs(page, tokens, entries);
+
+    if (count == 0) {
+        return;
+    }
+
+    char (*urls)[GLYPH_URL_SIZE] = malloc(count * GLYPH_URL_SIZE);
+    const char **url_list = malloc(count * sizeof(char *));
+    api_response_t *responses = malloc(count * sizeof(api_response_t));
+
+    if (urls && url_list && responses) {
+        for (size_t i = 0; i < count; i++) {
+            snprintf(urls[i], GLYPH_URL_SIZE, GLYPH_URL_FORMAT, tokens[i]->glyph);
+            url_list[i] = urls[i];
+        }
+
+        api_fetch_many(url_list, responses, count);
+
+        for (size_t i = 0; i < count; i++) {
+            entries[i]->mask = decode_mask(responses[i].data, responses[i].size, tokens[i]->style.bg);
+            free(responses[i].data);
+        }
+    }
+
+    free(urls);
+    free(url_list);
+    free(responses);
 }

@@ -350,6 +350,7 @@ void draw_main(WINDOW *win, page_t *page) {
     wmove(win, 0, 0);
     current_link = -1;
     current_link_count = 0;
+    glyphs_load(page);
 
     while (cursor) {
         draw_token(win, cursor, true);

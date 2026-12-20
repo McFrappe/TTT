@@ -21,8 +21,15 @@ typedef enum api_pages {
     TTT_PAGE_CONTENTS = 700
 } api_pages_t;
 
+typedef struct api_response {
+    char *data;
+    size_t size;
+    CURLcode code;
+} api_response_t;
+
 void api_initialize(void);
 page_t *api_get_page(uint16_t page);
 
 CURLcode api_fetch(const char *url, char **data, size_t *size);
+void api_fetch_many(const char **urls, api_response_t *responses, size_t count);
 void api_destroy(void);
