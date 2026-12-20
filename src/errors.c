@@ -25,11 +25,11 @@ void error_set_with_string(ttt_error_t code, const char *str) {
     custom_error_string[length] = '\0';
 }
 
-bool error_is_set() {
+bool error_is_set(void) {
     return errno != TTT_ERROR_NONE;
 }
 
-const char *error_get_string() {
+const char *error_get_string(void) {
     if (!error_is_set()) {
         return NULL;
     }
@@ -59,6 +59,6 @@ const char *error_get_string() {
     }
 }
 
-void error_reset() {
+void error_reset(void) {
     error_set(TTT_ERROR_NONE);
 }

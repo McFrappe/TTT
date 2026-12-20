@@ -97,7 +97,7 @@ static page_t *make_request(uint16_t start, uint16_t end) {
     return page;
 }
 
-void api_initialize() {
+void api_initialize(void) {
     curl_global_init(CURL_GLOBAL_DEFAULT);
     curl = curl_easy_init();
 
@@ -111,7 +111,7 @@ page_t *api_get_page(uint16_t page_id) {
     return make_request(page_id, 0);
 }
 
-void api_destroy() {
+void api_destroy(void) {
     // Valgrind detects memory that does not get free'd.
     // This seems to be a known issue (?)
     // https://stackoverflow.com/questions/11494950/memory-leak-from-curl-library

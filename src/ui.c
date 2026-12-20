@@ -60,7 +60,7 @@ static void set_page(uint16_t id) {
     set_page_index(collection->size - 1);
 }
 
-static void previous_page() {
+static void previous_page(void) {
     if (draw_get_current_view() != VIEW_MAIN || current_page_id == TTT_PAGE_HOME) {
         return;
     }
@@ -69,7 +69,7 @@ static void previous_page() {
     set_page(current_page_id);
 }
 
-static void next_page() {
+static void next_page(void) {
     if (draw_get_current_view() != VIEW_MAIN || current_page_id == TTT_PAGE_CONTENTS) {
         return;
     }
@@ -78,7 +78,7 @@ static void next_page() {
     set_page(current_page_id);
 }
 
-static void undo_follow_highlighted_link() {
+static void undo_follow_highlighted_link(void) {
     if (draw_get_current_view() != VIEW_MAIN || previous_page_index == -1) {
         return;
     }
@@ -92,7 +92,7 @@ static void undo_follow_highlighted_link() {
     }
 }
 
-static void follow_highlighted_link() {
+static void follow_highlighted_link(void) {
     if (draw_get_current_view() != VIEW_MAIN) {
         return;
     }
@@ -146,7 +146,7 @@ static void execute_command_mode_input(char buf[256], int length, int *break_loo
     set_page(id);
 }
 
-static void create_win() {
+static void create_win(void) {
     content_win = newwin(
                       PAGE_LINES,
                       PAGE_COLS,
@@ -155,7 +155,7 @@ static void create_win() {
                   );
 }
 
-static void create_command_win() {
+static void create_command_win(void) {
     // Create window below the page window with a height of 1
     command_win = newwin(
                       1,
@@ -165,7 +165,7 @@ static void create_command_win() {
                   );
 }
 
-static void resize_win() {
+static void resize_win(void) {
     endwin();
     clear();
     refresh();
@@ -211,7 +211,7 @@ void ui_initialize(bool overwrite_colors, bool transparent_background) {
     set_page(current_page_id);
 }
 
-void ui_event_loop() {
+void ui_event_loop(void) {
     int key;
     int buf_length = 0;
     int break_loop = 0;
@@ -306,7 +306,7 @@ void ui_event_loop() {
     }
 }
 
-void ui_destroy() {
+void ui_destroy(void) {
     page_collection_destroy(collection);
     delwin(content_win);
     endwin();

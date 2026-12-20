@@ -23,10 +23,10 @@ void draw(WINDOW *win, view_t current, page_t *page);
 
 /// @brief Returns the page id of the currently highlighted link
 /// @return page id or 0 if no link is selected
-uint16_t draw_get_highlighted_link_href();
+uint16_t draw_get_highlighted_link_href(void);
 
-int draw_get_current_view();
-int draw_get_highlighted_link_index();
+int draw_get_current_view(void);
+int draw_get_highlighted_link_index(void);
 void draw_set_highlighted_link_index(WINDOW *win, int new_index);
 
 void draw_command_start(WINDOW *win);

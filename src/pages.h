@@ -65,8 +65,8 @@ struct page_collection {
     size_t size;
 };
 
-page_t *page_create_empty();
-page_token_t *page_token_create_empty();
+page_t *page_create_empty(void);
+page_token_t *page_token_create_empty(void);
 page_collection_t *page_collection_create(size_t size);
 bool page_is_empty(page_t *page);
 void page_collection_resize(page_collection_t *collection, size_t new_size);

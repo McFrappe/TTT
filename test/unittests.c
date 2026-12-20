@@ -176,31 +176,31 @@ void assert_token_end(page_token_t *cursor) {
     CU_ASSERT_PTR_NULL(cursor);
 }
 
-void test_page_null_string() {
+void test_page_null_string(void) {
     CU_ASSERT_PTR_NULL(parser_get_page(NULL, 0));
     CU_ASSERT_TRUE(error_is_set());
     error_reset();
 }
 
-void test_page_empty_string() {
+void test_page_empty_string(void) {
     CU_ASSERT_PTR_NULL(parser_get_page("", 0));
     CU_ASSERT_TRUE(error_is_set());
     error_reset();
 }
 
-void test_page_empty_array() {
+void test_page_empty_array(void) {
     CU_ASSERT_PTR_NULL(parser_get_page("[]", 2));
     CU_ASSERT_TRUE(error_is_set());
     error_reset();
 }
 
-void test_page_object_without_array() {
+void test_page_object_without_array(void) {
     CU_ASSERT_PTR_NULL(parser_get_page("{}", 2));
     CU_ASSERT_TRUE(error_is_set());
     error_reset();
 }
 
-void test_page_empty_title() {
+void test_page_empty_title(void) {
     char *str = "[{\"title\": \"\"}]";
     page_t *page = parser_get_page(str, strlen(str));
     CU_ASSERT_FALSE(error_is_set());
@@ -219,7 +219,7 @@ void test_page_empty_title() {
     error_reset();
 }
 
-void test_page_single_char_title() {
+void test_page_single_char_title(void) {
     char *str = "[{\"title\": \"x\"}]";
     page_t *page = parser_get_page(str, strlen(str));
     CU_ASSERT_FALSE(error_is_set());
@@ -238,7 +238,7 @@ void test_page_single_char_title() {
     error_reset();
 }
 
-void test_page_invalid_keys() {
+void test_page_invalid_keys(void) {
     char *str = "[{\"invalid\": \"asd\", \"xxx\": 100, \"yyy\": [\"zzz\"]}]";
     page_t *page = parser_get_page(str, strlen(str));
     CU_ASSERT_FALSE(error_is_set());
@@ -257,7 +257,7 @@ void test_page_invalid_keys() {
     error_reset();
 }
 
-void test_page_large_content_array() {
+void test_page_large_content_array(void) {
     char *str = "[{\"content\": [\"xxx\", \"yyy\", \"zzz\"]}]";
     page_t *page = parser_get_page(str, strlen(str));
 
@@ -278,7 +278,7 @@ void test_page_large_content_array() {
     error_reset();
 }
 
-void test_page_invalid() {
+void test_page_invalid(void) {
     // Contains the response of an invalid page, e.g. page id 0
     char *str = "[{\"num\":null,\"title\":null,\"content\":[],\"next_page\":null,\
                  \"prev_page\":null,\"date_updated_unix\":null,\
@@ -300,7 +300,7 @@ void test_page_invalid() {
     error_reset();
 }
 
-void test_page_collection_empty_objects() {
+void test_page_collection_empty_objects(void) {
     char *str = "[{}, {}, {}, \"xxx\", \"yyy\", \"zzz\"]";
     page_t *page = parser_get_page(str, strlen(str));
     CU_ASSERT_TRUE(error_is_set());
@@ -308,7 +308,7 @@ void test_page_collection_empty_objects() {
     error_reset();
 }
 
-void test_page_single() {
+void test_page_single(void) {
     page_t *page = parser_get_page(
         JSON_DATA_PAGE.data, JSON_DATA_PAGE.length
     );
@@ -329,7 +329,7 @@ void test_page_single() {
     error_reset();
 }
 
-void test_page_html_null() {
+void test_page_html_null(void) {
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, "", 0);
 
@@ -340,7 +340,7 @@ void test_page_html_null() {
     error_reset();
 }
 
-void test_page_html_invalid_start_tag() {
+void test_page_html_invalid_start_tag(void) {
     const char *str = "<a href=\"/100\">100</a>";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -352,7 +352,7 @@ void test_page_html_invalid_start_tag() {
     error_reset();
 }
 
-void test_page_html_unexpected_end() {
+void test_page_html_unexpected_end(void) {
     const char *str = "<span class=\"bgB B\">100";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -364,7 +364,7 @@ void test_page_html_unexpected_end() {
     error_reset();
 }
 
-void test_page_html_empty_class() {
+void test_page_html_empty_class(void) {
     const char *str = "<span class=\"\">100</span>";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -388,7 +388,7 @@ void test_page_html_empty_class() {
     error_reset();
 }
 
-void test_page_html_nested_a_tag() {
+void test_page_html_nested_a_tag(void) {
     const char *str = "<span class=\"bgB B\"><a href=\"/100\">i am link</a></span>";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -421,7 +421,7 @@ void test_page_html_nested_a_tag() {
     error_reset();
 }
 
-void test_page_html_h1_tag() {
+void test_page_html_h1_tag(void) {
     const char *str = "<h1 class=\"bgY B\">some title</h1>";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -445,7 +445,7 @@ void test_page_html_h1_tag() {
     error_reset();
 }
 
-void test_page_html_h1_tag_empty_class() {
+void test_page_html_h1_tag_empty_class(void) {
     const char *str = "<h1 class=\"\">some title</h1>";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -469,7 +469,7 @@ void test_page_html_h1_tag_empty_class() {
     error_reset();
 }
 
-void test_page_html_h1_tag_nested_a_tag() {
+void test_page_html_h1_tag_nested_a_tag(void) {
     const char *str = "<h1 class=\"bgB B\"><a href=\"/100\">i am link</a></h1>";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -502,7 +502,7 @@ void test_page_html_h1_tag_nested_a_tag() {
     error_reset();
 }
 
-void test_page_html_bold_text() {
+void test_page_html_bold_text(void) {
     const char *str = "<span class=\"bgB B DH\">hello</span>";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -526,7 +526,7 @@ void test_page_html_bold_text() {
     error_reset();
 }
 
-void test_page_html_newline_no_whitespace() {
+void test_page_html_newline_no_whitespace(void) {
     const char *str = "<span class=\"bgB B\">hello\\n</span>";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -550,7 +550,7 @@ void test_page_html_newline_no_whitespace() {
     error_reset();
 }
 
-void test_page_html_newline_whitespace() {
+void test_page_html_newline_whitespace(void) {
     const char *str = "<span class=\"bgB B\">hello\\n \\n </span>";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -592,7 +592,7 @@ void test_page_html_newline_whitespace() {
     error_reset();
 }
 
-void test_page_html_a_tag_range() {
+void test_page_html_a_tag_range(void) {
     // This test only makes sure that it can handle href's that are longer
     // that 4 characters. The range is not really important, since you
     // will always go the first page either way.
@@ -637,7 +637,7 @@ void test_page_html_a_tag_range() {
     error_reset();
 }
 
-void test_page_html_nested_span_tag() {
+void test_page_html_nested_span_tag(void) {
     const char *str = "<span class=\"Y\"> <span class=\"Y\"><a href=\"/106\">106</a></span>";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -670,7 +670,7 @@ void test_page_html_nested_span_tag() {
     error_reset();
 }
 
-void test_page_html_span_separator() {
+void test_page_html_span_separator(void) {
     const char *str = "<span class=\"bgB B\">hello</span>\\n <span class=\"bgB B\">hello2</span>";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -713,7 +713,7 @@ void test_page_html_span_separator() {
     error_reset();
 }
 
-void test_page_html_unicode_escape_sequence() {
+void test_page_html_unicode_escape_sequence(void) {
     const char *str = "<span class=\"W\">\\u00f6\\u00e5\\u00c4 \\u00c5 \\u00d6</span>";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -737,7 +737,7 @@ void test_page_html_unicode_escape_sequence() {
     error_reset();
 }
 
-void test_page_html_escape_sequence() {
+void test_page_html_escape_sequence(void) {
     const char *str = "<span class=\"W\">&amp;&lt;&gt; &amp; &lt; &gt;</span>";
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, str, strlen(str));
@@ -761,7 +761,7 @@ void test_page_html_escape_sequence() {
     error_reset();
 }
 
-void test_page_html_1() {
+void test_page_html_1(void) {
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, HTML_DATA_PAGE_1.data, HTML_DATA_PAGE_1.length);
     page_token_t *cursor = page->tokens;
@@ -883,7 +883,7 @@ void test_page_html_1() {
     error_reset();
 }
 
-void test_page_html_3() {
+void test_page_html_3(void) {
     page_t *page = page_create_empty();
     html_parser_get_page_tokens(page, HTML_DATA_PAGE_3.data, HTML_DATA_PAGE_3.length);
     page_token_t *cursor = page->tokens;
@@ -985,7 +985,7 @@ void test_page_html_3() {
     error_reset();
 }
 
-int main() {
+int main(void) {
     if (
         !load_test_data(&JSON_DATA_PAGE, JSON_DATA_PAGE_PATH) ||
         !load_test_data(&HTML_DATA_PAGE_1, HTML_DATA_PAGE_1_PATH) ||

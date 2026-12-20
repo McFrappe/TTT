@@ -28,7 +28,7 @@ static void save_rendered_link(WINDOW *win, page_token_t *token) {
     current_link_count++;
 }
 
-static void terminate_rendered_link_list() {
+static void terminate_rendered_link_list(void) {
     rendered_links[current_link].token = NULL;
 }
 
@@ -181,7 +181,7 @@ static void print_center_fill(WINDOW *win, int *line, const char *str, attr_t at
     print_center(win, line, str, 0, attrs);
 }
 
-uint16_t draw_get_highlighted_link_href() {
+uint16_t draw_get_highlighted_link_href(void) {
     if (!is_valid_link_index(current_link)) {
         // Everything below TTT_PAGE_HOME is considered invalid
         return 0;
@@ -190,7 +190,7 @@ uint16_t draw_get_highlighted_link_href() {
     return rendered_links[current_link].token->href;
 }
 
-int draw_get_highlighted_link_index() {
+int draw_get_highlighted_link_index(void) {
     return current_link;
 }
 
@@ -375,6 +375,6 @@ void draw(WINDOW *win, view_t view, page_t *page) {
     wrefresh(win);
 }
 
-int draw_get_current_view() {
+int draw_get_current_view(void) {
     return current_view;
 }
