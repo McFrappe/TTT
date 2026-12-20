@@ -6,9 +6,31 @@
 TTT, Terminal Text TV, is a terminal version of the Swedish teletext system
 ("Text-TV") written in C, relying on the [Text TV API](https://texttv.nu/blogg/texttv-api).
 
+## Text TV API
+TTT gets each page from `https://api.texttv.nu/api/get/<page>`. The API sends
+the page as HTML in the `content` field of the JSON response:
+
+* Each line is a `<span class="line">` that holds one or more colored spans.
+* Links are `<a href="/<page>">` tags.
+* Graphic cells (for example the SVT logo) are spans with a GIF image from
+  `https://l.texttv.nu/storage/chars/<id>.gif`. Each GIF is one teletext
+  mosaic character with a 2x3 block pattern.
+
+TTT downloads each glyph GIF one time per session, decodes it, and draws the
+pattern as a Unicode sextant character.
+
+### Terminal fonts
+The sextant characters (U+1FB00 to U+1FB3B) need a terminal or font that
+supports them, for example [Ghostty](https://ghostty.org). Apple Terminal does
+not support them. When `TERM_PROGRAM` is `Apple_Terminal`, TTT uses 2x2
+quadrant blocks instead.
+
 ## Dependencies
 * [libcurl](https://curl.se/docs/install.html)
 * [ncurses](https://invisible-island.net/ncurses)
+* [CUnit](https://cunit.sourceforge.net) (only to run the tests)
+
+`pkg-config` is optional. Without it, the build links with `-lcurl -lncurses`.
 
 ## Internal libraries
 * [jsmn](https://github.com/zserge/jsmn) (included in the source)
